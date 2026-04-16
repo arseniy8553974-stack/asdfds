@@ -1,0 +1,279 @@
+-- // 💀 MM2 GOD MODE | ESP, FLY, GODMODE 💀 //
+
+-- 1. ИНИЦИАЛИЗАЦИЯ
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+
+-- 2. НАСТРОЙКИ
+local Settings = {
+    ESP = true,
+    Fly = true,
+    GodMode = true,
+    Noclip = true,
+    SpeedHack = 50,
+    JumpPower = 100,
+    KillAura = true,
+    AutoFarm = true
+}
+
+-- 3. СОЗДАНИЕ GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MM2GodGUI"
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 250, 0, 350)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -175)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(0, 255, 255)
+UIStroke.Thickness = 2
+UIStroke.Transparency = 0.5
+UIStroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "🔪 MM2 GOD MODE 🔪"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseButton.BackgroundTransparency = 0.2
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 20
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Parent = MainFrame
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseButton
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local ScrollingFrame = Instance.new("ScrollingFrame")
+ScrollingFrame.Size = UDim2.new(1, -20, 1, -50)
+ScrollingFrame.Position = UDim2.new(0, 10, 0, 45)
+ScrollingFrame.BackgroundTransparency = 1
+ScrollingFrame.BorderSizePixel = 0
+ScrollingFrame.ScrollBarThickness = 4
+ScrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 500)
+ScrollingFrame.Parent = MainFrame
+
+local function createToggle(name, settingName, yPos, icon)
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -10, 0, 40)
+    Button.Position = UDim2.new(0, 5, 0, yPos)
+    Button.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    Button.BackgroundTransparency = 0.3
+    Button.BorderSizePixel = 0
+    Button.Text = icon .. " " .. name .. ": " .. (Settings[settingName] and "✅ ВКЛ" or "❌ ВЫКЛ")
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.TextSize = 14
+    Button.Font = Enum.Font.Gotham
+    Button.Parent = ScrollingFrame
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 8)
+    Corner.Parent = Button
+
+    local Stroke = Instance.new("UIStroke")
+    Stroke.Color = Color3.fromRGB(0, 255, 255)
+    Stroke.Thickness = 1.5
+    Stroke.Transparency = 0.7
+    Stroke.Parent = Button
+
+    Button.MouseButton1Click:Connect(function()
+        Settings[settingName] = not Settings[settingName]
+        Button.Text = icon .. " " .. name .. ": " .. (Settings[settingName] and "✅ ВКЛ" or "❌ ВЫКЛ")
+    end)
+
+    return Button
+end
+
+createToggle("ESP (Видеть всех)", "ESP", 10, "👁️")
+createToggle("Полёт (Клавиша F)", "Fly", 60, "🪽")
+createToggle("Неуязвимость", "GodMode", 110, "🛡️")
+createToggle("Проходить сквозь стены", "Noclip", 160, "🚧")
+createToggle("Скорость x3", "SpeedHack", 210, "⚡")
+createToggle("Супер-прыжок", "JumpPower", 260, "🦘")
+createToggle("Убийственная аура", "KillAura", 310, "💀")
+createToggle("Авто-ферма", "AutoFarm", 360, "💰")
+
+-- 4. ФУНКЦИОНАЛЬНАЯ ЧАСТЬ
+
+-- Характеристики персонажа
+LocalPlayer.CharacterAdded:Connect(function(char)
+    local hum = char:WaitForChild("Humanoid")
+    hum:GetPropertyChangedSignal("Health"):Connect(function()
+        if Settings.GodMode and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
+    end)
+    if Settings.SpeedHack then hum.WalkSpeed = Settings.SpeedHack end
+    if Settings.JumpPower then hum.JumpPower = Settings.JumpPower end
+end)
+
+-- Noclip
+RunService.Stepped:Connect(function()
+    if Settings.Noclip and LocalPlayer.Character then
+        for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+end)
+
+-- Полёт
+local flying = false
+local flySpeed = 50
+local bg, bv
+
+local function startFly()
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChild("Humanoid")
+    if not root or not hum then return end
+    flying = true
+    bg = Instance.new("BodyGyro")
+    bg.P = 9e4
+    bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bg.CFrame = root.CFrame
+    bg.Parent = root
+    bv = Instance.new("BodyVelocity")
+    bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+    bv.Velocity = Vector3.zero
+    bv.Parent = root
+    hum.PlatformStand = true
+end
+
+local function stopFly()
+    flying = false
+    if bg then bg:Destroy() end
+    if bv then bv:Destroy() end
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    if hum then hum.PlatformStand = false end
+end
+
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.F and Settings.Fly then
+        if flying then stopFly() else startFly() end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if flying and Settings.Fly then
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local cam = workspace.CurrentCamera
+            local move = Vector3.zero
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += cam.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= cam.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= cam.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += cam.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0, 1, 0) end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move -= Vector3.new(0, 1, 0) end
+            if bv then bv.Velocity = move * flySpeed end
+            if bg then bg.CFrame = cam.CFrame end
+        end
+    end
+end)
+
+-- ESP (Подсветка ролей: Убийца - Красный, Шериф - Синий, Мирный - Зеленый)
+local function updateESP()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local existing = player.Character:FindFirstChild("ESP_Highlight")
+            if Settings.ESP and not existing then
+                local highlight = Instance.new("Highlight")
+                highlight.Name = "ESP_Highlight"
+                
+                -- Определяем роль по наличию предметов (ножа или пистолета)
+                local role = "Innocent"
+                local backpack = player.Backpack
+                local character = player.Character
+                
+                if backpack:FindFirstChild("Knife") or character:FindFirstChild("Knife") then
+                    role = "Murderer"
+                elseif backpack:FindFirstChild("Gun") or character:FindFirstChild("Gun") then
+                    role = "Sheriff"
+                end
+                
+                if role == "Murderer" then
+                    highlight.FillColor = Color3.fromRGB(255, 0, 0)
+                elseif role == "Sheriff" then
+                    highlight.FillColor = Color3.fromRGB(0, 0, 255)
+                else
+                    highlight.FillColor = Color3.fromRGB(0, 255, 0)
+                end
+                
+                highlight.FillTransparency = 0.5
+                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                highlight.OutlineTransparency = 0
+                highlight.Parent = player.Character
+            elseif not Settings.ESP and existing then
+                existing:Destroy()
+            end
+        end
+    end
+end
+
+RunService.Heartbeat:Connect(updateESP)
+
+-- Убийственная аура
+spawn(function()
+    while true do wait(0.5)
+        if Settings.KillAura and LocalPlayer.Character then
+            local root = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                for _, player in ipairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and player.Character then
+                        local hum = player.Character:FindFirstChild("Humanoid")
+                        local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+                        if hum and hrp and (hrp.Position - root.Position).Magnitude < 20 then
+                            hum.Health = 0
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Авто-ферма (простое перемещение в центр карты)
+spawn(function()
+    while true do wait(1)
+        if Settings.AutoFarm and LocalPlayer.Character then
+            local char = LocalPlayer.Character
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if root then
+                -- Телепорт в центр карты (обычно там спавнятся монетки)
+                root.CFrame = CFrame.new(0, 50, 0)
+            end
+        end
+    end
+end)
+
+print("✅ Скрипт 'MM2 GOD MODE' активирован!")
